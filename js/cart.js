@@ -1,4 +1,5 @@
 import { getLogin, openModal } from './auth.js';
+import { db, formattedPhone } from './firebase.js';
 
 const cartButton = document.querySelector('#cart-button');
 const modalCart = document.querySelector('.modal-cart');
@@ -6,9 +7,12 @@ const closeCart = modalCart ? modalCart.querySelector('.close') : null;
 const modalBody = document.querySelector('.modal-body');
 const modalPrice = document.querySelector('.modal-pricetag');
 const buttonClearCart = document.querySelector('.clear-cart');
+const buttonOrder = document.querySelector('.button-order');
+const phoneInput = document.querySelector('#orderPhone');
+const addressInput = document.querySelector('.input-address');
 const cardsMenu = document.querySelector('.cards-menu');
 
-const cart = JSON.parse(localStorage.getItem('cart')) || [];
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
 function saveCart() {
   localStorage.setItem('cart', JSON.stringify(cart));
@@ -69,6 +73,12 @@ function addToCart(event) {
   saveCart();
 } 
 
+function getTotalPrice() {
+  return cart.reduce(function (result, item) {
+    return result + (parseFloat(item.cost) * item.count);
+  }, 0);
+}
+
 function renderCart() {
   modalBody.textContent = '';
 
@@ -88,11 +98,7 @@ function renderCart() {
     modalBody.insertAdjacentHTML('afterbegin', itemCart);
   });
 
-  const totalPrice = cart.reduce(function (result, item) {
-    return result + (parseFloat(item.cost) * item.count);
-  }, 0);
-
-  modalPrice.textContent = `${totalPrice} ₴`;
+  modalPrice.textContent = `${getTotalPrice()} ₴`;
 }
 
 function changeCount(event) {
@@ -123,6 +129,48 @@ function clearCart() {
   renderCart();
 }
 
+function submitOrder() {
+  if (cart.length === 0) {
+    alert('Кошик порожній. Додайте страви перед оформленням замовлення.');
+    return;
+  }
+
+  const rawPhone = phoneInput ? phoneInput.value : '';
+  const resultFormatted = formattedPhone(rawPhone);
+
+    if (resultFormatted === 'Формат неправильний!') {
+      if (phoneInput) {
+        phoneInput.style.backgroundColor = 'red';
+      }
+      alert('Будь ласка, введіть правильний номер телефону!');
+      setTimeout(function () {
+          phoneInput.style.backgroundColor = '';
+        }, 1500);
+      return;
+    }
+
+  const orderData = {
+    phone: resultFormatted,
+    items: cart,
+    totalPrice: getTotalPrice(),
+  };
+
+  buttonOrder.disabled = true;
+
+  db.ref('orders').push(orderData)
+    .then(function () {
+      alert('Дякуємо за замовлення! Ми зберегли його та незабаром зателефонуємо.');
+      phoneInput.value = '';
+
+      clearCart();
+      closeCartModal();
+    })
+    
+    .finally(function () {
+      buttonOrder.disabled = false;
+    });
+}
+
 export function initCart() {
   cardsMenu.addEventListener('click', addToCart);
   cartButton.addEventListener('click', openCartModal);
@@ -130,4 +178,11 @@ export function initCart() {
   modalCart.addEventListener('click', clickOutsideCart);
   buttonClearCart.addEventListener('click', clearCart);
   modalBody.addEventListener('click', changeCount);
+  buttonOrder.addEventListener('click', submitOrder);
+
+  if (phoneInput) {
+    phoneInput.addEventListener('input', function () {
+      phoneInput.style.borderColor = '';
+    });
+  }
 }
