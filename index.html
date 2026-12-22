@@ -4,6 +4,7 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
 	<title>Delivery Food — доставка їжі додому</title>
 	<link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap&subset=cyrillic" rel="stylesheet" />
 	<link rel="stylesheet" href="css/normalize.css" />
@@ -135,12 +136,22 @@
 					</div>
 				</div>
 			</div>
+			<div class="order-phone-box">
+			<label for="orderPhone" class="order-phone-label">Телефон для зв'язку</label>
+			<input
+				type="tel"
+				id="orderPhone"
+				class="input order-phone-input"
+				placeholder="+38 (0XX) XXX-XXXX"
+			/>
+			</div>
+
 			<div class="modal-footer">
-				<span class="modal-pricetag">250 ₴</span>
-				<div class="footer-buttons">
-					<button class="button button-primary">Оформити замовлення</button>
-					<button class="button clear-cart">Скасувати</button>
-				</div>
+			<span class="modal-pricetag">0 ₴</span>
+			<div class="footer-buttons">
+				<button class="button button-primary button-order" type="button">Оформити замовлення</button>
+				<button class="button clear-cart" type="button">Скасувати</button>
+			</div>
 			</div>
 		</div>
 	</div>
@@ -172,6 +183,8 @@
 	<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 	<script src="js/scroll.js"></script>
 	<script type="module" src="js/slider.js"></script>
+	<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  	<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 	<script type="module" src="js/main.js"></script>
 </body>
 
